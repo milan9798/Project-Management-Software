@@ -18,8 +18,16 @@ import {
 
 import "./DispatchManagement.css";
 
-const API_URL = "http://localhost:5000/api/dispatches";
-const PROJECTS_URL = "http://localhost:5000/api/projects";
+// const API_URL = "http://localhost:5000/api/dispatches";
+// const PROJECTS_URL = "http://localhost:5000/api/projects";
+
+
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/+$/, "");
+
+const API_URL = `${API_BASE_URL}/dispatches`;
+const PROJECTS_URL = `${API_BASE_URL}/projects`;
 
 
 function getAuthHeaders(additionalHeaders = {}) {
