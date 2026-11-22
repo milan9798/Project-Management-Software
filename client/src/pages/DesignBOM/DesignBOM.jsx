@@ -1822,8 +1822,22 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "./DesignBOM.css";
 
-const API_BASE = "http://localhost:5000/api/design-bom";
-const PROJECTS_API = "http://localhost:5000/api/projects";
+// const API_BASE = "http://localhost:5000/api/design-bom";
+// const PROJECTS_API = "http://localhost:5000/api/projects";
+
+
+
+const API_ROOT = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/+$/, "");
+
+const API_BASE = `${API_ROOT}/design-bom`;
+const PROJECTS_API = `${API_ROOT}/projects`;
+
+
+
+
+
 
 const emptyDrawingForm = {
   drawingNumber: "",
@@ -1921,7 +1935,7 @@ async function requestJson(url, options = {}) {
     });
   } catch {
     throw new Error(
-      "Unable to connect to the server. Please ensure that the Express server is running on localhost:5000."
+       "Unable to connect to the server. Please check your internet connection or server availability."
     );
   }
 
