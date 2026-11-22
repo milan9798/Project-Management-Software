@@ -161,9 +161,63 @@ const [financeData, setFinanceData] = useState(null);
 useEffect(() => {
   const loadDashboardProjects = async () => {
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/projects"
-      );
+
+      // const response = await fetch(
+      //   "http://localhost:5000/api/projects"
+      // );
+
+
+// const authData = JSON.parse(
+// localStorage.getItem("topland_auth") || "{}"
+// );
+
+// const token = authData.token;
+
+// const response = await fetch(
+//   `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/projects`,
+//   {
+//     headers: {
+//       Authorization: `Bearer ${token}`,
+//     },
+//   }
+// );
+
+
+
+  
+   
+const storedAuth =
+  localStorage.getItem("topland_auth") ||
+  sessionStorage.getItem("topland_auth");
+
+if (!storedAuth) {
+  throw new Error("Please login again.");
+}
+
+const authData = JSON.parse(storedAuth);
+const token = authData.token;
+
+if (!token) {
+  throw new Error("Authentication token not found. Please login again.");
+}
+
+const response = await fetch(
+  `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/projects`,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+);
+
+  
+
+
+
+
+
+
+
 
       const result = await response.json();
 
@@ -189,9 +243,59 @@ useEffect(() => {
 useEffect(() => {
   const loadFinanceSummary = async () => {
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/finance/summary"
-      );
+
+
+      // const response = await fetch(
+      //   "http://localhost:5000/api/finance/summary"
+      // );
+
+
+      
+//   const authData = JSON.parse(
+//   localStorage.getItem("topland_auth") || "{}"
+// );
+// const token = authData.token;
+//   const response = await fetch(
+//   `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/finance/summary`,
+//   {
+//     headers: {
+//       Authorization: `Bearer ${token}`,
+//     },
+//   }
+// );
+
+
+    
+     
+const storedAuth =
+  localStorage.getItem("topland_auth") ||
+  sessionStorage.getItem("topland_auth");
+
+if (!storedAuth) {
+  throw new Error("Please login again.");
+}
+
+const authData = JSON.parse(storedAuth);
+const token = authData.token;
+
+if (!token) {
+  throw new Error("Authentication token not found. Please login again.");
+}
+
+const response = await fetch(
+  `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/finance/summary`,
+  {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+);
+
+   
+    
+
+
+
 
       const result = await response.json();
 
@@ -292,11 +396,13 @@ const formatCurrency = (amount) =>
   return (
 
     <div className="topland-erp-layout">
+
       <Sidebar
         activePage={activePage}
         onNavigate={handleNavigate}
         collapsed={collapsed}
         onToggle={() => setCollapsed((value) => !value)}
+         user={user} 
       />
 
       <div className="topland-erp-main">
@@ -389,6 +495,7 @@ const formatCurrency = (amount) =>
 
 
                  {/* <div className="topland-card-value">
+
                     {projectsLoading
                   ? "Loading..."
                     : projectsError
@@ -402,7 +509,11 @@ const formatCurrency = (amount) =>
 
 
 
+
+
                    
+           
+           
             <div className="topland-card-value">
                  {stat.title === "ACTIVE PROJECTS" ? (
                projectsLoading ? "Loading..." :
@@ -883,17 +994,20 @@ const formatCurrency = (amount) =>
                     <Activity size={14} />
                     Live activity will appear after connecting the relevant APIs.
                   </div>
+                  
                 </article>
               </section>
 
               {/* Footer */}
+
               <footer className="topland-dashboard-footer">
                 <span>
                   <Building2 size={14} />
-                  TOPLAND ENGINE PVT. LTD.
+                  TOPLAND ENGINES PVT. LTD.
                 </span>
                 <span>Fabrication & Manufacturing ERP</span>
               </footer>
+
             </div>
           ) : (
             <section className="topland-module-fallback">

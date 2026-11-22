@@ -8,32 +8,155 @@ const { performance } = require("perf_hooks");
 
 // ==================== LOGIN ====================
 
+// const login = async (req, res) => {
+//   const totalStart = performance.now();
+
+//   console.log("[LOGIN] Login controller reached");
+
+//   try {
+//     const { email, password } = req.body;
+
+//     if (!email || !password) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Email and password are required.",
+//       });
+//     }
+
+//     const normalizedEmail = email.trim().toLowerCase();
+
+//     // Database timing
+//     const dbStart = performance.now();
+
+//     const [users] = await db.execute(
+//       `SELECT id, name, email, password, role
+//        FROM users
+//        WHERE email = ? AND is_active = 1
+//        LIMIT 1`,
+//       [normalizedEmail]
+//     );
+
+//     const dbTime = performance.now() - dbStart;
+
+//     console.log(
+//       `[LOGIN] Database query: ${dbTime.toFixed(2)} ms`
+//     );
+
+//     if (users.length === 0) {
+//       console.log("[LOGIN] User not found");
+
+//       return res.status(401).json({
+//         success: false,
+//         message: "Invalid email or password.",
+//       });
+//     }
+
+//     const user = users[0];
+
+//     // Bcrypt timing
+//     const bcryptStart = performance.now();
+
+//     const passwordMatches = await bcrypt.compare(
+//       password,
+//       user.password
+//     );
+
+//     const bcryptTime = performance.now() - bcryptStart;
+
+//     console.log(
+//       `[LOGIN] Bcrypt compare: ${bcryptTime.toFixed(2)} ms`
+//     );
+
+//     if (!passwordMatches) {
+//       return res.status(401).json({
+//         success: false,
+//         message: "Invalid email or password.",
+//       });
+//     }
+
+//     if (!process.env.JWT_SECRET) {
+//       return res.status(500).json({
+//         success: false,
+//         message: "Server authentication is not configured.",
+//       });
+//     }
+
+//     const token = jwt.sign(
+//       {
+//         id: user.id,
+//         email: user.email,
+//         role: user.role,
+//       },
+//       process.env.JWT_SECRET,
+//       { expiresIn: "8h" }
+//     );
+
+//     return res.status(200).json({
+//       success: true,
+//       message: "Login successful.",
+//       token,
+//       user: {
+//         id: user.id,
+//         name: user.name,
+//         email: user.email,
+//         role: user.role,
+//       },
+//     });
+//   } catch (error) {
+//     console.error("[LOGIN] Login error:", error.message);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Something went wrong during login.",
+//     });
+//   } finally {
+//     console.log(
+//       `[LOGIN] Total processing: ${(performance.now() - totalStart).toFixed(2)} ms`
+//     );
+//   }
+// };
+
+
 const login = async (req, res) => {
   const totalStart = performance.now();
 
   console.log("[LOGIN] Login controller reached");
 
   try {
-    const { email, password } = req.body;
+    const { email, loginId, password } = req.body;
 
-    if (!email || !password) {
+
+    //  this block is temprory code brother 
+
+console.log("[LOGIN DEBUG]", {
+  email,
+  loginId,
+  passwordReceived: typeof password === "string",
+  passwordLength: typeof password === "string" ? password.length : 0,
+});
+
+// temprory code this block is 
+
+    const identifier = String(loginId || email || "")
+      .trim()
+      .toLowerCase();
+
+    if (!identifier || !password) {
       return res.status(400).json({
         success: false,
-        message: "Email and password are required.",
+        message: "Email or Login ID and password are required.",
       });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
-
-    // Database timing
     const dbStart = performance.now();
 
     const [users] = await db.execute(
-      `SELECT id, name, email, password, role
+      `SELECT id, name, email, login_id, password, role, permissions
        FROM users
-       WHERE email = ? AND is_active = 1
+       WHERE (email = ? OR login_id = ?)
+         AND is_active = 1
        LIMIT 1`,
-      [normalizedEmail]
+      [identifier, identifier]
     );
 
     const dbTime = performance.now() - dbStart;
@@ -43,34 +166,27 @@ const login = async (req, res) => {
     );
 
     if (users.length === 0) {
-      console.log("[LOGIN] User not found");
-
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password.",
+        message: "Invalid email/Login ID or password.",
       });
     }
 
     const user = users[0];
-
-    // Bcrypt timing
-    const bcryptStart = performance.now();
 
     const passwordMatches = await bcrypt.compare(
       password,
       user.password
     );
 
-    const bcryptTime = performance.now() - bcryptStart;
 
-    console.log(
-      `[LOGIN] Bcrypt compare: ${bcryptTime.toFixed(2)} ms`
-    );
+    console.log("[LOGIN] Password matches:", passwordMatches);
+
 
     if (!passwordMatches) {
       return res.status(401).json({
         success: false,
-        message: "Invalid email or password.",
+        message: "Invalid email/Login ID or password.",
       });
     }
 
@@ -81,14 +197,31 @@ const login = async (req, res) => {
       });
     }
 
+    let permissions = user.permissions || {};
+
+    if (typeof permissions === "string") {
+      try {
+        permissions = JSON.parse(permissions);
+      } catch {
+        permissions = {};
+      }
+    }
+
     const token = jwt.sign(
       {
         id: user.id,
+        name: user.name,
         email: user.email,
+        login_id: user.login_id,
         role: user.role,
+        permissions,
       },
       process.env.JWT_SECRET,
       { expiresIn: "8h" }
+    );
+
+    console.log(
+      `[LOGIN] Total processing: ${(performance.now() - totalStart).toFixed(2)} ms`
     );
 
     return res.status(200).json({
@@ -99,7 +232,9 @@ const login = async (req, res) => {
         id: user.id,
         name: user.name,
         email: user.email,
+        login_id: user.login_id,
         role: user.role,
+        permissions,
       },
     });
   } catch (error) {
@@ -109,10 +244,6 @@ const login = async (req, res) => {
       success: false,
       message: "Something went wrong during login.",
     });
-  } finally {
-    console.log(
-      `[LOGIN] Total processing: ${(performance.now() - totalStart).toFixed(2)} ms`
-    );
   }
 };
 
@@ -187,6 +318,9 @@ const forgotPassword = async (req, res) => {
     }
 
     const [users] = await db.execute(
+
+     console.log("[LOGIN] Matching users:", users.length)
+
       `SELECT id, email
        FROM users
        WHERE email = ? AND is_active = 1
@@ -373,3 +507,5 @@ module.exports = {
   forgotPassword,
   resetPassword,
 };
+
+

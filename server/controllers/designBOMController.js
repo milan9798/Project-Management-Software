@@ -414,6 +414,87 @@ async function viewRevision(req, res) {
   }
 }
 
+
+
+ // Delete only the selected drawing revision
+ 
+async function deleteRevision(req, res) {
+  try {
+    const { id, revisionId } = req.params;
+
+    // Find the selected revision
+
+    const [rows] = await db.query(
+      `SELECT id, drawing_id, revision_number, file_path
+       FROM design_drawing_revisions
+       WHERE id = ? AND drawing_id = ?`,
+      [revisionId, id]
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({
+        message: "Revision not found.",
+      });
+    }
+
+    const revision = rows[0];
+
+    // Delete only the selected revision record from MySQL
+
+    await db.query(
+      `DELETE FROM design_drawing_revisions
+       WHERE id = ? AND drawing_id = ?`,
+      [revisionId, id]
+    );
+
+    // Delete the associated revision file from server storage
+
+    try {
+      await fs.promises.unlink(path.resolve(revision.file_path));
+    } catch (fileError) {
+      if (fileError.code !== "ENOENT") {
+        console.error("Revision file deletion error:", fileError.message);
+      }
+    }
+
+    // Update drawing revision number to the latest remaining revision,
+    // if one exists
+
+    const [remainingRevisions] = await db.query(
+      `SELECT revision_number
+       FROM design_drawing_revisions
+       WHERE drawing_id = ?
+       ORDER BY id DESC
+       LIMIT 1`,
+      [id]
+    );
+
+    if (remainingRevisions.length) {
+      await db.query(
+        `UPDATE design_drawings
+         SET revision = ?
+         WHERE id = ?`,
+        [remainingRevisions[0].revision_number, id]
+      );
+    }
+
+    return res.json({
+      success: true,
+      message: "Revision deleted successfully.",
+      deletedRevisionId: revisionId,
+    });
+  } catch (error) {
+    console.error("Delete revision error:", error.message);
+
+    return res.status(500).json({
+      message: "Failed to delete revision.",
+    });
+  }
+}
+
+
+
+
 module.exports = {
   getDrawings,
   uploadDrawing,
@@ -423,4 +504,5 @@ module.exports = {
   getRevisions,
   uploadRevision,
   viewRevision,
+  deleteRevision,
 };

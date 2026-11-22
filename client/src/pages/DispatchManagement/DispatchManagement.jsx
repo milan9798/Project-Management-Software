@@ -21,6 +21,41 @@ import "./DispatchManagement.css";
 const API_URL = "http://localhost:5000/api/dispatches";
 const PROJECTS_URL = "http://localhost:5000/api/projects";
 
+
+function getAuthHeaders(additionalHeaders = {}) {
+  const storedAuth =
+    localStorage.getItem("topland_auth") ||
+    sessionStorage.getItem("topland_auth");
+
+  if (!storedAuth) {
+    throw new Error("Authentication token not found. Please login again.");
+  }
+
+  let token;
+
+  try {
+    const authData = JSON.parse(storedAuth);
+    token = authData?.token;
+  } catch {
+    token = storedAuth;
+  }
+
+  if (!token) {
+    throw new Error("Authentication token not found. Please login again.");
+  }
+
+  return {
+    ...additionalHeaders,
+    Authorization: `Bearer ${token}`,
+  };
+}
+
+// const API_BASE =
+//   import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
+// const API_URL = `${API_BASE}/dispatches`;
+// const PROJECTS_URL = `${API_BASE}/projects`;
+
 const initialForm = {
   dispatchNumber: "",
   projectId: "",
@@ -48,8 +83,6 @@ const statusLabels = {
   DELIVERY_ISSUE: "Delivery Issue",
 };
 
-
-
 function DispatchManagement() {
   const [dispatches, setDispatches] = useState([]);
   const [projects, setProjects] = useState([]);
@@ -75,7 +108,12 @@ function DispatchManagement() {
       if (search.trim()) params.set("search", search.trim());
       if (statusFilter) params.set("status", statusFilter);
 
-      const response = await fetch(`${API_URL}?${params.toString()}`);
+      // const response = await fetch(`${API_URL}?${params.toString()}`);
+
+      const response = await fetch(`${API_URL}?${params.toString()}`, {
+  headers: getAuthHeaders(),
+});
+
       const data = await response.json();
 
       if (!response.ok || !data.success) {
@@ -96,7 +134,13 @@ function DispatchManagement() {
     setProjectsLoading(true);
 
     try {
-      const response = await fetch(PROJECTS_URL);
+
+      // const response = await fetch(PROJECTS_URL);
+
+       const response = await fetch(PROJECTS_URL, {
+  headers: getAuthHeaders(),
+});
+
       const data = await response.json();
 
       if (!response.ok) {
@@ -161,11 +205,22 @@ function DispatchManagement() {
         deliveryDate: form.deliveryDate || null,
       };
 
-      const response = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      // const response = await fetch(API_URL, {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify(payload),
+      // });
+
+
+  const response = await fetch(API_URL, {
+  method: "POST",
+  headers: getAuthHeaders({
+    "Content-Type": "application/json",
+  }),
+  body: JSON.stringify(payload),
+});
+        
+
 
       const data = await response.json();
 
@@ -191,14 +246,28 @@ function DispatchManagement() {
     setNotice("");
 
     try {
+
+      // const response = await fetch(
+      //   `${API_URL}/${dispatch.id}/status`,
+      //   {
+      //     method: "PATCH",
+      //     headers: { "Content-Type": "application/json" },
+      //     body: JSON.stringify({ status }),
+      //   }
+      // );
+
       const response = await fetch(
-        `${API_URL}/${dispatch.id}/status`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status }),
-        }
-      );
+  `${API_URL}/${dispatch.id}/status`,
+  {
+    method: "PATCH",
+    headers: getAuthHeaders({
+      "Content-Type": "application/json",
+    }),
+    body: JSON.stringify({ status }),
+  }
+);
+
+
 
       const data = await response.json();
 
@@ -238,9 +307,17 @@ function DispatchManagement() {
     setNotice("");
 
     try {
-      const response = await fetch(`${API_URL}/${dispatch.id}`, {
-        method: "DELETE",
-      });
+
+      // const response = await fetch(`${API_URL}/${dispatch.id}`, {
+      //   method: "DELETE",
+      // });
+
+
+ const response = await fetch(`${API_URL}/${dispatch.id}`, {
+method: "DELETE",
+  headers: getAuthHeaders(),
+});
+
 
       const data = await response.json();
 
@@ -978,6 +1055,5 @@ function DispatchManagement() {
     </main>
   );
 }
-
 
 export default DispatchManagement;

@@ -1,4 +1,5 @@
 
+
 const db = require("../config/db");
 
 // Get finance summary for the current month

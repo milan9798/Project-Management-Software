@@ -2,7 +2,7 @@
 /* ==========================================================================
    EXACT PROFESSIONAL ROTATING CIRCULAR WORKFLOW STYLES
    ========================================================================== */
-
+/* 
 .circular-workflow-container {
   width: 100%;
   padding: 1rem;
@@ -20,12 +20,12 @@
   display: flex;
   justify-content: center;
   align-items: center;
-} 
+}  */
 
 
 
 /* Center Core Node */
- 
+/*  
 .center-node {
   position: absolute;
   width: 76px;
@@ -69,11 +69,11 @@
   background: #3b82f6;
   border-radius: 50%;
   box-shadow: 0 0 8px #3b82f6;
-} 
+}  */
 
 /* Rotating Orbit System */
 
- .rotating-orbit-system {
+ /* .rotating-orbit-system {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -87,13 +87,13 @@
 @keyframes orbit-rotate {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
-} 
+}  */
 
 
 
 /* SVG Layer inside rotation */
 
-.orbit-svg-layer {
+/* .orbit-svg-layer {
   position: absolute;
   top: 0;
   left: 0;
@@ -112,10 +112,10 @@
 .ray-line {
   stroke: rgba(59, 130, 246, 0.25);
   stroke-width: 1.2;
-} 
+}  */
 
 /* Positioning 7 Nodes in a 360-degree circle (Radius ~170px from center 250,250) */
-
+/* 
 .node-item {
   position: absolute;
   top: 50%;
@@ -130,11 +130,11 @@
 .pos-5 { transform: rotate(205.6deg) translate(170px) rotate(-205.6deg); }
 .pos-6 { transform: rotate(257.0deg) translate(170px) rotate(-257.0deg); }
 .pos-7 { transform: rotate(308.4deg) translate(170px) rotate(-308.4deg); }
- 
+  */
 
 
 /* Counter-rotation so cards stay upright while the orbit spins */
-
+/* 
  .node-item .node-card {
   animation: card-counter-rotate 35s linear infinite;
 }
@@ -146,12 +146,12 @@
 @keyframes card-counter-rotate {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(-360deg); }
-} 
+}  */
 
 
 
 /* Individual Compact Professional Card Styling */
-
+/* 
 .node-card {
   background: #ffffff;
   color: #0f172a;
@@ -204,13 +204,13 @@
   background: #3b82f6;
   border-radius: 50%;
   box-shadow: 0 0 6px #3b82f6;
-} 
+}  */
 
 
 
 /* Responsive for mobile screens */
 
-@media (max-width: 768px) {
+/* @media (max-width: 768px) {
   .workflow-orbit-wrapper {
     width: 100%;
     height: auto;
@@ -251,7 +251,7 @@
     position: relative;
     margin-bottom: 0.5rem;
   }
-} 
+}  */
 
 
 
@@ -263,7 +263,8 @@
    ========================================= */
 
 /* Prevent overflow */
-.circular-workflow-container {
+
+/* .circular-workflow-container {
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -277,10 +278,11 @@
   height: auto;
   aspect-ratio: 1 / 1;
   flex-shrink: 0;
-}
+} */
 
 /* Desktop - maintain original circular design */
-@media (min-width: 769px) {
+
+/* @media (min-width: 769px) {
   .workflow-orbit-wrapper {
     width: min(500px, 100%);
     height: auto;
@@ -302,13 +304,13 @@
     width: 115px;
     max-width: 115px;
   }
-}
+} */
 
 /* =========================================
    SMALL DESKTOP / LAPTOP
    ========================================= */
 
-@media (min-width: 769px) and (max-width: 1100px) {
+/* @media (min-width: 769px) and (max-width: 1100px) {
   .workflow-orbit-wrapper {
     width: 440px;
   }
@@ -326,13 +328,13 @@
     padding: 8px;
     margin-left: -53px;
   }
-}
+} */
 
 /* =========================================
    TABLET
    ========================================= */
 
-@media (max-width: 768px) {
+/* @media (max-width: 768px) {
   .circular-workflow-container {
     padding: 20px 14px;
   }
@@ -406,12 +408,13 @@
     font-size: 10px;
     white-space: normal;
   }
-}
+} */
 
 /* =========================================
    MOBILE
    ========================================= */
 
+/*    
 @media (max-width: 560px) {
   .circular-workflow-container {
     padding: 16px 12px;
@@ -463,11 +466,482 @@
     top: 10px;
     right: 10px;
   }
-}
+} */
 
 /* =========================================
    SMALL MOBILE
    ========================================= */
+
+/*    
+@media (max-width: 380px) {
+  .circular-workflow-container {
+    padding: 12px 8px;
+  }
+
+  .workflow-orbit-wrapper {
+    gap: 12px;
+  }
+
+  .center-node {
+    width: 64px;
+    height: 64px;
+  }
+
+  .core-icon-img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .node-item .node-card {
+    min-height: 64px;
+    padding: 10px 12px;
+  }
+
+  .node-title {
+    font-size: 10px;
+  }
+
+  .node-val {
+    font-size: 14px;
+  }
+
+  .node-desc {
+    font-size: 9px;
+  }
+} */
+
+/* =========================================
+   REDUCED MOTION
+   ========================================= */
+
+/*    
+@media (prefers-reduced-motion: reduce) {
+  .rotating-orbit-system,
+  .node-item .node-card {
+    animation: none !important;
+  }
+
+  .node-card {
+    transition: none !important;
+  }
+} */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* =========================================
+   TOPLAND ENGINE ERP - CIRCULAR WORKFLOW
+   ========================================= */
+
+.circular-workflow-container {
+  --orbit-size: 500px;
+  --orbit-radius: 170px;
+  --card-width: 115px;
+  --orbit-duration: 35s;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 16px;
+  box-sizing: border-box;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.workflow-orbit-wrapper {
+  position: relative;
+  width: min(var(--orbit-size), 100%);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* CENTER LOGO */
+
+.center-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #ffffff;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  z-index: 20;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.core-logo-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.core-icon-img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.core-text-fallback {
+  font-size: 0.48rem;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: 0.5px;
+}
+
+.core-dot-blue {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3b82f6;
+  box-shadow: 0 0 8px #3b82f6;
+}
+
+/* ROTATING ORBIT */
+
+.rotating-orbit-system {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
+  animation: orbit-rotate var(--orbit-duration) linear infinite;
+}
+
+.rotating-orbit-system:hover {
+  animation-play-state: paused;
+}
+
+@keyframes orbit-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* SVG ORBIT LINES */
+
+.orbit-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.orbit-ring-circle {
+  fill: none;
+  stroke: rgba(59, 130, 246, 0.3);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.ray-line {
+  stroke: rgba(59, 130, 246, 0.25);
+  stroke-width: 1.2;
+}
+
+/* SEVEN NODE POSITIONS */
+
+.node-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: 0 0;
+}
+
+.pos-1 {
+  transform: rotate(0deg) translate(var(--orbit-radius));
+}
+
+.pos-2 {
+  transform: rotate(51.4deg) translate(var(--orbit-radius)) rotate(-51.4deg);
+}
+
+.pos-3 {
+  transform: rotate(102.8deg) translate(var(--orbit-radius)) rotate(-102.8deg);
+}
+
+.pos-4 {
+  transform: rotate(154.2deg) translate(var(--orbit-radius)) rotate(-154.2deg);
+}
+
+.pos-5 {
+  transform: rotate(205.6deg) translate(var(--orbit-radius)) rotate(-205.6deg);
+}
+
+.pos-6 {
+  transform: rotate(257deg) translate(var(--orbit-radius)) rotate(-257deg);
+}
+
+.pos-7 {
+  transform: rotate(308.4deg) translate(var(--orbit-radius)) rotate(-308.4deg);
+}
+
+/* KEEP CARDS UPRIGHT WHILE ORBIT ROTATES */
+
+.node-item .node-card {
+  animation: card-counter-rotate var(--orbit-duration) linear infinite;
+}
+
+.rotating-orbit-system:hover .node-item .node-card {
+  animation-play-state: paused;
+}
+
+@keyframes card-counter-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* WORKFLOW CARDS */
+
+.node-card {
+  position: relative;
+  width: var(--card-width);
+  box-sizing: border-box;
+
+  margin-top: -26px;
+  margin-left: calc(var(--card-width) / -2);
+
+  padding: 10px 12px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 10px;
+
+  background: #ffffff;
+  color: #0f172a;
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.node-card:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 12px 30px rgba(59, 130, 246, 0.25);
+
+  /* Separate scale property avoids overriding animation transform */
+  scale: 1.06;
+}
+
+.node-title {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.node-val {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.node-desc {
+  font-size: 0.55rem;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.node-top-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+
+  background: #3b82f6;
+  box-shadow: 0 0 6px #3b82f6;
+}
+
+/* LAPTOP */
+
+@media (min-width: 769px) and (max-width: 1100px) {
+  .circular-workflow-container {
+    --orbit-size: 440px;
+    --orbit-radius: 150px;
+    --card-width: 105px;
+  }
+}
+
+/* TABLET */
+
+@media (max-width: 768px) {
+  .circular-workflow-container {
+    padding: 20px 14px;
+  }
+
+  .workflow-orbit-wrapper {
+    width: 100%;
+    max-width: 600px;
+    aspect-ratio: auto;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .center-node {
+    position: relative;
+    top: auto;
+    left: auto;
+    transform: none;
+    flex-shrink: 0;
+  }
+
+  .rotating-orbit-system {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    animation: none;
+  }
+
+  .orbit-svg-layer {
+    display: none;
+  }
+
+  .node-item {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    min-width: 0;
+
+    display: flex;
+    justify-content: center;
+
+    transform: none !important;
+  }
+
+  .node-item .node-card {
+    width: 100%;
+    max-width: 100%;
+    min-height: 76px;
+    margin: 0;
+    padding: 12px;
+
+    box-sizing: border-box;
+    animation: none;
+  }
+
+  .node-card:hover {
+    scale: 1.02;
+  }
+
+  .node-title {
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .node-val {
+    font-size: 15px;
+  }
+
+  .node-desc {
+    font-size: 10px;
+    white-space: normal;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 560px) {
+  .circular-workflow-container {
+    padding: 16px 12px;
+  }
+
+  .workflow-orbit-wrapper {
+    gap: 15px;
+  }
+
+  .center-node {
+    width: 70px;
+    height: 70px;
+  }
+
+  .core-icon-img {
+    width: 27px;
+    height: 27px;
+  }
+
+  .rotating-orbit-system {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .node-item .node-card {
+    min-height: 68px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    gap: 3px;
+  }
+
+  .node-title {
+    font-size: 11px;
+  }
+
+  .node-val {
+    font-size: 16px;
+  }
+
+  .node-desc {
+    font-size: 10px;
+  }
+
+  .node-top-dot {
+    top: 10px;
+    right: 10px;
+  }
+}
+
+/* SMALL MOBILE */
 
 @media (max-width: 380px) {
   .circular-workflow-container {
@@ -506,9 +980,7 @@
   }
 }
 
-/* =========================================
-   REDUCED MOTION
-   ========================================= */
+/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
   .rotating-orbit-system,
@@ -520,11 +992,3 @@
     transition: none !important;
   }
 }
-
-
-
-
-
-
-
-

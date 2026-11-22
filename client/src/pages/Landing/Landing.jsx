@@ -8,7 +8,6 @@ import toplandLogo from "../../assets/icon.png";
 import CircularWorkflow from "../../components/CircularWorkflow/CircularWorkflow";
 
 
-
 export default function Landing({ onNavigateToLogin }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
