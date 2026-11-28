@@ -2593,7 +2593,82 @@ export default function DesignBOM() {
     );
   }
 }
-   
+
+
+  // Open file in a new tab with authentication
+  async function openFileInNewTab(file) {
+    if (!file?.fileUrl) {
+      showNotice("error", "The file URL is not available.");
+      return;
+    }
+
+    // Open tab immediately to avoid popup blocking
+    const newTab = window.open("about:blank", "_blank");
+
+    if (!newTab) {
+      showNotice("error", "Please allow pop-ups for this website.");
+      return;
+    }
+
+    try {
+      const storedAuth =
+        localStorage.getItem("topland_auth") ||
+        sessionStorage.getItem("topland_auth");
+
+      if (!storedAuth) {
+        throw new Error("Authentication token not found. Please login again.");
+      }
+
+      let token;
+
+      try {
+        const authData = JSON.parse(storedAuth);
+        token = authData?.token;
+      } catch {
+        token = storedAuth;
+      }
+
+      if (!token) {
+        throw new Error("Authentication token not found. Please login again.");
+      }
+
+      const response = await fetch(file.fileUrl, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        let message = `File could not open (${response.status}).`;
+
+        try {
+          const result = await response.json();
+          message = result?.message || message;
+        } catch {
+          // Keep the default error message
+        }
+
+        throw new Error(message);
+      }
+
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+
+      newTab.location.href = blobUrl;
+
+      // Release the temporary browser URL after a delay
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+
+    } catch (error) {
+      newTab.close();
+
+      showNotice(
+        "error",
+        getErrorMessage(error, "File could not be opened.")
+      );
+    }
+  }
+ 
 
 
 
@@ -3788,14 +3863,25 @@ export default function DesignBOM() {
             )}
 
             <div className="modal-actions">
-              <a
+
+              {/* <a
                 href={previewFile.fileUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-primary"
               >
                 Open in New Tab
-              </a>
+              </a> */}
+
+
+                 <button
+                         type="button"
+                        className="btn-primary"
+                      onClick={() => openFileInNewTab(previewFile)}
+                      >
+                      Open in New Tab
+                  </button>
+
 
               <button
                 type="button"

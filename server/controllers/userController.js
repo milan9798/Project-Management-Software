@@ -1,260 +1,12 @@
 
-// const prisma = require("../config/prisma");
-// const bcrypt = require("bcryptjs");
-
-// GET ALL USERS
-
-// exports.getUsers = async (req, res) => {
-//   try {
-//     const users = await prisma.users.findMany({
-//       select: {
-//         id: true,
-//         name: true,
-//         email: true,
-//         role: true,
-//         is_active: true,
-//         created_at: true,
-//       },
-//       orderBy: {
-//         created_at: "desc",
-//       },
-//     });
-
-//     return res.status(200).json({
-//       success: true,
-//       users,
-//     });
-//   } catch (error) {
-//     console.error("Get Users Error:", error);
-
-//     return res.status(500).json({
-//       success: false,
-//       message: "Unable to fetch users.",
-//     });
-//   }
-// };
-
-// CREATE ADMIN USER
-
-// exports.createUser = async (req, res) => {
-//   try {
-//     const { name, email, password } = req.body;
-
-//     if (!name || !email || !password) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Name, email and password are required.",
-//       });
-//     }
-
-//     if (password.length < 8) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Password must contain at least 8 characters.",
-//       });
-//     }
-
-//     const normalizedEmail = email.trim().toLowerCase();
-
-//     const existingUser = await prisma.users.findUnique({
-//       where: { email: normalizedEmail },
-//     });
-
-//     if (existingUser) {
-//       return res.status(409).json({
-//         success: false,
-//         message: "This email address is already registered.",
-//       });
-//     }
-
-//     // Only two normal admin accounts are allowed.
-//     const adminCount = await prisma.users.count({
-//       where: { role: "admin" },
-//     });
-
-//     if (adminCount >= 2) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Maximum two admin accounts are allowed.",
-//       });
-//     }
-
-//     const hashedPassword = await bcrypt.hash(password, 12);
-
-//     const user = await prisma.users.create({
-//       data: {
-//         name: name.trim(),
-//         email: normalizedEmail,
-//         password: hashedPassword,
-//         role: "admin",
-//         is_active: true,
-//       },
-//       select: {
-//         id: true,
-//         name: true,
-//         email: true,
-//         role: true,
-//         is_active: true,
-//         created_at: true,
-//       },
-//     });
-
-//     return res.status(201).json({
-//       success: true,
-//       message: "Admin account created successfully.",
-//       user,
-//     });
-//   } catch (error) {
-//     console.error("Create User Error:", error);
-
-//     return res.status(500).json({
-//       success: false,
-//       message: "Unable to create admin account.",
-//     });
-//   }
-// };
-
-// UPDATE USER
-
-// exports.updateUser = async (req, res) => {
-//   try {
-//     const userId = Number(req.params.id);
-
-//     if (!Number.isInteger(userId) || userId <= 0) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid user ID.",
-//       });
-//     }
-
-//     const existingUser = await prisma.users.findUnique({
-//       where: { id: userId },
-//     });
-
-//     if (!existingUser) {
-//       return res.status(404).json({
-//         success: false,
-//         message: "User not found.",
-//       });
-//     }
-
-//     const { name, email, password, is_active } = req.body;
-
-//     if (existingUser.role === "master_admin" && is_active === false) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Master Admin cannot be deactivated.",
-//       });
-//     }
-
-//     if (
-//       existingUser.id === req.user.id &&
-//       is_active === false
-//     ) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "You cannot deactivate your own account.",
-//       });
-//     }
-
-//     const updateData = {};
-
-//     if (name !== undefined) {
-//       if (!name.trim()) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Name cannot be empty.",
-//         });
-//       }
-
-//       updateData.name = name.trim();
-//     }
-
-//     if (email !== undefined) {
-//       if (!email.trim()) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Email cannot be empty.",
-//         });
-//       }
-
-//       updateData.email = email.trim().toLowerCase();
-//     }
-
-//     if (password !== undefined) {
-//       if (password.length < 8) {
-//         return res.status(400).json({
-//           success: false,
-//           message: "Password must contain at least 8 characters.",
-//         });
-//       }
-
-//       updateData.password = await bcrypt.hash(password, 12);
-//     }
-
-//     if (typeof is_active === "boolean") {
-//       updateData.is_active = is_active;
-//     }
-
-//     const updatedUser = await prisma.users.update({
-//       where: { id: userId },
-//       data: updateData,
-//       select: {
-//         id: true,
-//         name: true,
-//         email: true,
-//         role: true,
-//         is_active: true,
-//         created_at: true,
-//       },
-//     });
-
-//     return res.status(200).json({
-//       success: true,
-//       message: "User updated successfully.",
-//       user: updatedUser,
-//     });
-//   } catch (error) {
-//     console.error("Update User Error:", error);
-
-//     if (error.code === "P2002") {
-//       return res.status(409).json({
-//         success: false,
-//         message: "This email address is already registered.",
-//       });
-//     }
-
-//     return res.status(500).json({
-//       success: false,
-//       message: "Unable to update user.",
-//     });
-//   }
-// };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-const prisma = require("../config/prisma");
-const bcrypt = require("bcryptjs");
+ const prisma = require("../config/prisma");
+ const bcrypt = require("bcryptjs");
 
 // GET ALL USERS
 
 exports.getUsers = async (req, res) => {
   try {
+    
     const users = await prisma.users.findMany({
       select: {
         id: true,
@@ -262,6 +14,7 @@ exports.getUsers = async (req, res) => {
         email: true,
         login_id: true,
         role: true,
+        permissions: true,
         is_active: true,
         created_at: true,
       },
@@ -283,7 +36,6 @@ exports.getUsers = async (req, res) => {
     });
   }
 };
-
 
 // COMMON PERMISSIONS FOR ALL NORMAL ADMIN ACCOUNTS
 
@@ -312,7 +64,6 @@ const DEFAULT_ADMIN_PERMISSIONS = {
     delete: true,
   },
 };
-
 
 // CREATE ADMIN USER
 
@@ -347,11 +98,14 @@ exports.createUser = async (req, res) => {
     }
 
     if (normalizedName.length > 100) {
+
       return res.status(400).json({
         success: false,
         message: "Name cannot exceed 100 characters.",
       });
     }
+
+    
 
     if (
       normalizedLoginId.length > 50 ||
@@ -811,8 +565,6 @@ exports.updateUser = async (req, res) => {
 // };
 
 
-
-
 // UPDATE COMMON PERMISSIONS FOR ALL NORMAL ADMIN ACCOUNTS
 
 exports.updateUserPermissions = async (req, res) => {
@@ -944,9 +696,6 @@ exports.updateUserPermissions = async (req, res) => {
     });
   }
 };
-
-
-
 
 // DELETE ADMIN USER
 
