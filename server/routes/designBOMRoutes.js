@@ -1,9 +1,10 @@
-
+// correct hai code hai ye code bhai 
 
 // const express = require("express");
 // const multer = require("multer");
 // const path = require("path");
 // const fs = require("fs");
+
 
 // const {
 //   getDrawings,
@@ -14,14 +15,15 @@
 //   getRevisions,
 //   uploadRevision,
 //   viewRevision,
-//    deleteRevision,
+//   deleteRevision,
 // } = require("../controllers/designBOMController");
+
+// const authMiddleware = require("../middleware/authMiddleware");
+// const authorizePermission = require("../middleware/permissionMiddleware");
 
 // const router = express.Router();
 
 // const uploadDir = path.join(__dirname, "../uploads/design-bom");
-
-// Ensure the upload directory exists
 
 // fs.mkdirSync(uploadDir, { recursive: true });
 
@@ -57,29 +59,78 @@
 //   },
 // });
 
+// All routes require authentication
+
+// router.use(authMiddleware);
 
 // Drawings
 
-// router.get("/", getDrawings);
-// router.post("/upload", upload.single("file"), uploadDrawing);
+// router.get(
+//   "/",
+//   authorizePermission("design_bom", "view_drawings"),
+//   getDrawings
+// );
+
+// router.post(
+//   "/upload",
+//   authorizePermission("design_bom", "upload_drawing"),
+//   upload.single("file"),
+//   uploadDrawing
+// );
 
 // BOM materials
 
-// router.get("/bom", getBOMItems);
-// router.post("/bom", createBOMItem);
+// router.get(
+//   "/bom",
+//   authorizePermission("design_bom", "view_bom"),
+//   getBOMItems
+// );
 
-// Drawing revisions — keep these routes before the general file route
+// router.post(
+//   "/bom",
+//   authorizePermission("design_bom", "create_bom"),
+//   createBOMItem
+// );
 
-// router.get("/:id/revisions", getRevisions);
-// router.post("/:id/revisions", upload.single("file"), uploadRevision);
-// router.get("/:id/revisions/:revisionId/file", viewRevision);
-// router.delete("/:id/revisions/:revisionId", deleteRevision);
+// Drawing revisions
+
+// router.get(
+//   "/:id/revisions",
+//   authorizePermission("design_bom", "view_revisions"),
+//   getRevisions
+// );
+
+// router.post(
+//   "/:id/revisions",
+//   authorizePermission("design_bom", "upload_revision"),
+//   upload.single("file"),
+//   uploadRevision
+// );
+
+// router.get(
+//   "/:id/revisions/:revisionId/file",
+//   authorizePermission("design_bom", "view_revisions"),
+//   viewRevision
+// );
+
+// router.delete(
+//   "/:id/revisions/:revisionId",
+//   authorizePermission("design_bom", "delete_revision"),
+//   deleteRevision
+// );
 
 // Open original drawing
 
-// router.get("/:id/file", viewDrawing);
+// router.get(
+//   "/:id/file",
+//   authorizePermission("design_bom", "view_drawings"),
+//   viewDrawing
+// );
 
 // module.exports = router;
+
+
+
 
 
 
@@ -101,7 +152,6 @@
 const express = require("express");
 const multer = require("multer");
 const path = require("path");
-const fs = require("fs");
 
 const {
   getDrawings,
@@ -120,35 +170,39 @@ const authorizePermission = require("../middleware/permissionMiddleware");
 
 const router = express.Router();
 
-const uploadDir = path.join(__dirname, "../uploads/design-bom");
+// Supported file extensions and MIME types
 
-fs.mkdirSync(uploadDir, { recursive: true });
+const allowedTypes = {
+  ".pdf": ["application/pdf"],
+  ".jpg": ["image/jpeg"],
+  ".jpeg": ["image/jpeg"],
+  ".png": ["image/png"],
+  ".xls": ["application/vnd.ms-excel"],
+  ".xlsx": [
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ],
+};
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const safeName = `${Date.now()}-${Math.round(
-      Math.random() * 1e9
-    )}${ext}`;
-
-    cb(null, safeName);
-  },
-});
-
-const allowedTypes = new Set([".pdf", ".jpg", ".jpeg", ".png"]);
+// Store uploaded file temporarily in memory.
+// Permanent storage is Supabase, not Render's local disk.
 
 const upload = multer({
-  storage,
-  limits: { fileSize: 15 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 15 * 1024 * 1024,
+  },
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
+    const allowedMimeTypes = allowedTypes[ext];
 
-    if (!allowedTypes.has(ext)) {
+    if (
+      !allowedMimeTypes ||
+      !allowedMimeTypes.includes(file.mimetype)
+    ) {
       return cb(
-        new Error("Only PDF, JPG, JPEG and PNG files are allowed.")
+        new Error(
+          "Only PDF, JPG, JPEG, PNG, XLS and XLSX files are allowed."
+        )
       );
     }
 
