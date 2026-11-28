@@ -3,6 +3,58 @@ const db = require("../config/db");
 const fs = require("fs");
 const path = require("path");
 
+
+
+// Resolve drawing files from their saved path or stored filename
+
+function resolveDesignBOMFile(filePath, storedFileName) {
+
+  const uploadDir = path.resolve(
+    __dirname,
+    "../uploads/design-bom"
+  );
+
+  const candidates = [];
+
+  if (filePath) {
+    candidates.push(path.resolve(filePath));
+  }
+
+  // Fallback for files whose old server path has changed
+
+  if (storedFileName) {
+    candidates.push(
+      path.resolve(uploadDir, path.basename(storedFileName))
+    );
+  }
+
+  for (const candidate of candidates) {
+    if (
+      candidate.startsWith(uploadDir + path.sep) ||
+      candidate === uploadDir
+    ) {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return candidate;
+      }
+    }
+  }
+
+  return null;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Validate project code against the real project table
 
 async function findProject(projectCode) {
@@ -108,24 +160,81 @@ async function uploadDrawing(req, res) {
 
 // Open a saved drawing
 
+// async function viewDrawing(req, res) {
+//   try {
+//     const [rows] = await db.query(
+//       `SELECT original_file_name, file_path, mime_type
+//        FROM design_drawings WHERE id = ?`,
+//       [req.params.id]
+//     );
+
+//     if (!rows.length) {
+//       return res.status(404).json({ message: "Drawing not found." });
+//     }
+
+//     const drawing = rows[0];
+//     const filePath = path.resolve(drawing.file_path);
+
+//     if (!fs.existsSync(filePath)) {
+//       return res.status(404).json({
+//         message: "Drawing file not found on server.",
+//       });
+//     }
+
+//     res.setHeader(
+//       "Content-Type",
+//       drawing.mime_type || "application/octet-stream"
+//     );
+//     res.setHeader(
+//       "Content-Disposition",
+//       `inline; filename*=UTF-8''${encodeURIComponent(
+//         drawing.original_file_name
+//       )}`
+//     );
+
+//     res.sendFile(filePath);
+//   } catch (error) {
+//     console.error("View drawing error:", error.message);
+//     res.status(500).json({ message: "Failed to open drawing." });
+//   }
+// }
+
+
+
+// Open original drawing
 async function viewDrawing(req, res) {
   try {
     const [rows] = await db.query(
-      `SELECT original_file_name, file_path, mime_type
-       FROM design_drawings WHERE id = ?`,
+      `SELECT original_file_name, stored_file_name,
+              file_path, mime_type
+       FROM design_drawings
+       WHERE id = ?
+       LIMIT 1`,
       [req.params.id]
     );
 
     if (!rows.length) {
-      return res.status(404).json({ message: "Drawing not found." });
+      return res.status(404).json({
+        message: "Drawing record not found."
+      });
     }
 
     const drawing = rows[0];
-    const filePath = path.resolve(drawing.file_path);
 
-    if (!fs.existsSync(filePath)) {
+    const filePath = resolveDesignBOMFile(
+      drawing.file_path,
+      drawing.stored_file_name
+    );
+
+    if (!filePath) {
+      console.error("Drawing file missing:", {
+        drawingId: req.params.id,
+        filePath: drawing.file_path,
+        storedFileName: drawing.stored_file_name
+      });
+
       return res.status(404).json({
-        message: "Drawing file not found on server.",
+        message: "Drawing file not found in server storage. Please upload the document again."
       });
     }
 
@@ -133,19 +242,42 @@ async function viewDrawing(req, res) {
       "Content-Type",
       drawing.mime_type || "application/octet-stream"
     );
+
     res.setHeader(
       "Content-Disposition",
       `inline; filename*=UTF-8''${encodeURIComponent(
-        drawing.original_file_name
+        drawing.original_file_name || "drawing"
       )}`
     );
 
-    res.sendFile(filePath);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+
+    return res.sendFile(filePath, (error) => {
+      if (error) {
+        console.error("Drawing sendFile error:", error);
+
+        if (!res.headersSent) {
+          res.status(500).json({
+            message: "Unable to send drawing file."
+          });
+        }
+      }
+    });
+
   } catch (error) {
-    console.error("View drawing error:", error.message);
-    res.status(500).json({ message: "Failed to open drawing." });
+    console.error("View drawing error:", error);
+
+    if (!res.headersSent) {
+      return res.status(500).json({
+        message: "Failed to open drawing."
+      });
+    }
   }
 }
+
+
+
+
 
 // Get BOM materials from MySQL
 
@@ -376,25 +508,81 @@ async function uploadRevision(req, res) {
 
 // Open a saved revision file
 
+// async function viewRevision(req, res) {
+//   try {
+//     const [rows] = await db.query(
+//       `SELECT file_name, file_path, mime_type
+//        FROM design_drawing_revisions
+//        WHERE id = ? AND drawing_id = ?`,
+//       [req.params.revisionId, req.params.id]
+//     );
+
+//     if (!rows.length) {
+//       return res.status(404).json({ message: "Revision not found." });
+//     }
+
+//     const revision = rows[0];
+//     const filePath = path.resolve(revision.file_path);
+
+//     if (!fs.existsSync(filePath)) {
+//       return res.status(404).json({
+//         message: "Revision file not found on server.",
+//       });
+//     }
+
+//     res.setHeader(
+//       "Content-Type",
+//       revision.mime_type || "application/octet-stream"
+//     );
+//     res.setHeader(
+//       "Content-Disposition",
+//       `inline; filename*=UTF-8''${encodeURIComponent(revision.file_name)}`
+//     );
+
+//     res.sendFile(filePath);
+//   } catch (error) {
+//     console.error("View revision error:", error.message);
+//     res.status(500).json({ message: "Failed to open revision." });
+//   }
+// }
+
+
+  // Open saved revision file
+
 async function viewRevision(req, res) {
   try {
     const [rows] = await db.query(
-      `SELECT file_name, file_path, mime_type
+      `SELECT file_name, stored_file_name,
+              file_path, mime_type
        FROM design_drawing_revisions
-       WHERE id = ? AND drawing_id = ?`,
+       WHERE id = ? AND drawing_id = ?
+       LIMIT 1`,
       [req.params.revisionId, req.params.id]
     );
 
     if (!rows.length) {
-      return res.status(404).json({ message: "Revision not found." });
+      return res.status(404).json({
+        message: "Revision record not found."
+      });
     }
 
     const revision = rows[0];
-    const filePath = path.resolve(revision.file_path);
 
-    if (!fs.existsSync(filePath)) {
+    const filePath = resolveDesignBOMFile(
+      revision.file_path,
+      revision.stored_file_name
+    );
+
+    if (!filePath) {
+      console.error("Revision file missing:", {
+        drawingId: req.params.id,
+        revisionId: req.params.revisionId,
+        filePath: revision.file_path,
+        storedFileName: revision.stored_file_name
+      });
+
       return res.status(404).json({
-        message: "Revision file not found on server.",
+        message: "Revision file not found in server storage. Please upload the revision again."
       });
     }
 
@@ -402,17 +590,39 @@ async function viewRevision(req, res) {
       "Content-Type",
       revision.mime_type || "application/octet-stream"
     );
+
     res.setHeader(
       "Content-Disposition",
-      `inline; filename*=UTF-8''${encodeURIComponent(revision.file_name)}`
+      `inline; filename*=UTF-8''${encodeURIComponent(
+        revision.file_name || "revision"
+      )}`
     );
 
-    res.sendFile(filePath);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+
+    return res.sendFile(filePath, (error) => {
+      if (error) {
+        console.error("Revision sendFile error:", error);
+
+        if (!res.headersSent) {
+          res.status(500).json({
+            message: "Unable to send revision file."
+          });
+        }
+      }
+    });
+
   } catch (error) {
-    console.error("View revision error:", error.message);
-    res.status(500).json({ message: "Failed to open revision." });
+    console.error("View revision error:", error);
+
+    if (!res.headersSent) {
+      return res.status(500).json({
+        message: "Failed to open revision."
+      });
+    }
   }
 }
+
 
 
 
