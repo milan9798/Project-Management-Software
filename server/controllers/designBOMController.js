@@ -800,6 +800,7 @@ async function getDrawings(req, res) {
 }
 
 // Upload a new drawing
+
 async function uploadDrawing(req, res) {
   let storagePath = null;
 
@@ -880,6 +881,7 @@ async function uploadDrawing(req, res) {
 }
 
 // Open original drawing
+
 async function viewDrawing(req, res) {
   try {
     const [rows] = await db.query(
@@ -915,6 +917,7 @@ async function viewDrawing(req, res) {
 }
 
 // Get BOM materials from MySQL
+
 async function getBOMItems(req, res) {
   try {
     const { projectCode } = req.query;
@@ -947,6 +950,7 @@ async function getBOMItems(req, res) {
 }
 
 // Save a BOM material in MySQL
+
 async function createBOMItem(req, res) {
   try {
     const {
